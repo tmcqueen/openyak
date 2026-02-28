@@ -15,12 +15,15 @@ Runs on `http://localhost:6060/` with Vite's development server.
 To test the application as it will run in production on Cloudflare Workers:
 
 ```bash
-pnpm run dev:worker
+pnpm run build
+cd dist/openyak_login
+wrangler dev
 ```
 
-This command:
-1. Builds the application (`pnpm run build`)
-2. Starts wrangler dev from the built dist folder
+Or as a one-liner:
+```bash
+pnpm run build && (cd dist/openyak_login && wrangler dev)
+```
 
 Runs on `http://localhost:8788/` with full Cloudflare Worker environment including D1 databases.
 
