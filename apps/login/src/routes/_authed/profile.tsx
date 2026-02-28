@@ -9,12 +9,8 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { createAuthClient } from "better-auth/react";
+import { authClient } from "../../lib/auth-client";
 import { AuthCard } from "../../components/AuthCard";
-
-const authClient = createAuthClient({
-  baseURL: import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:6060",
-});
 
 export const Route = createFileRoute("/_authed/profile")({
   component: ProfilePage,

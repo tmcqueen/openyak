@@ -4,7 +4,7 @@ import {
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router";
-import { MantineProvider } from "@mantine/core";
+import { MantineProvider, ColorSchemeScript } from "@mantine/core";
 import "@mantine/core/styles.css";
 
 export const Route = createRootRoute({
@@ -22,6 +22,7 @@ function RootComponent() {
     <html lang="en">
       <head>
         <HeadContent />
+        <ColorSchemeScript defaultColorScheme="light" />
       </head>
       <body>
         <MantineProvider defaultColorScheme="light">

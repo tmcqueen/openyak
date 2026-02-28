@@ -8,12 +8,9 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { createAuthClient } from "better-auth/react";
+import { authClient } from "../lib/auth-client";
 import { AuthCard } from "../components/AuthCard";
-
-const authClient = createAuthClient({
-  baseURL: import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:6060",
-});
+import { validateInviteCode } from "../server/onboarding";
 
 interface OnboardingFormValues {
   inviteCode: string;
@@ -25,11 +22,14 @@ interface OnboardingFormValues {
 }
 
 export const Route = createFileRoute("/onboarding")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    code: typeof search.code === "string" ? search.code : undefined,
+  }),
   component: OnboardingPage,
 });
 
 function OnboardingPage() {
-  const { code } = Route.useSearch<{ code?: string }>();
+  const { code } = Route.useSearch();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
@@ -62,17 +62,21 @@ function OnboardingPage() {
     setError(null);
 
     try {
-      // TODO: Validate invite code via server function
-      // TODO: Create user and add to org via server function
+      await validateInviteCode({ data: { code: values.inviteCode } });
+
+      // TODO: Add user to org after signup via server function
       await authClient.signUp.email({
         email: values.email,
         password: values.password,
         name: values.fullName,
+        // TODO: persist nickname once server is configured to accept it
       });
       navigate({ to: "/login" });
-    } catch {
+    } catch (err) {
       setError(
-        "Registration failed. The invite code may be invalid or expired.",
+        err instanceof Error
+          ? err.message
+          : "Registration failed. The invite code may be invalid or expired.",
       );
     }
   };

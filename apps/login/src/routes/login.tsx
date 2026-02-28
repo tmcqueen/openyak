@@ -12,14 +12,9 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { createAuthClient } from "better-auth/react";
+import { authClient } from "../lib/auth-client";
 import { AuthCard } from "../components/AuthCard";
 
-const authClient = createAuthClient({
-  baseURL: import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:6060",
-});
-
-// Projects site base URL from env, falls back to localhost in dev
 const PROJECTS_SITE_URL =
   import.meta.env.VITE_PROJECTS_SITE_URL || "http://localhost:3000";
 
@@ -39,12 +34,27 @@ interface UserOrg {
   orgLogo: string | null;
 }
 
+function isAllowedRedirect(url: string): boolean {
+  if (url.startsWith("/")) return true;
+  try {
+    const parsed = new URL(url);
+    const allowed = new URL(PROJECTS_SITE_URL);
+    return parsed.origin === allowed.origin;
+  } catch {
+    return false;
+  }
+}
+
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): LoginSearchParams => ({
+    orgId: typeof search.orgId === "string" ? search.orgId : undefined,
+    returnUrl: typeof search.returnUrl === "string" ? search.returnUrl : undefined,
+  }),
   component: LoginPage,
 });
 
 function LoginPage() {
-  const { orgId, returnUrl } = Route.useSearch<LoginSearchParams>();
+  const { orgId, returnUrl } = Route.useSearch();
   const [orgs, setOrgs] = useState<UserOrg[] | null>(null);
 
   const form = useForm<LoginFormValues>({
@@ -60,12 +70,10 @@ function LoginPage() {
     },
   });
 
-  // Redirect to the appropriate destination after org is selected/determined
   function redirectAfterLogin(selectedOrgId: string) {
-    if (returnUrl) {
+    if (returnUrl && isAllowedRedirect(returnUrl)) {
       window.location.href = returnUrl;
     } else {
-      // Default: go to the org page on the projects site
       window.location.href = `${PROJECTS_SITE_URL}/org/${selectedOrgId}`;
     }
   }
@@ -93,24 +101,23 @@ function LoginPage() {
         // Multiple orgs — show picker
         setOrgs(userOrgs);
       } else {
-        // No orgs — redirect to projects site root
-        if (returnUrl) {
-          window.location.href = returnUrl;
-        } else {
-          window.location.href = PROJECTS_SITE_URL;
-        }
+        // No orgs yet — go to projects site root
+        const dest =
+          returnUrl && isAllowedRedirect(returnUrl)
+            ? returnUrl
+            : PROJECTS_SITE_URL;
+        window.location.href = dest;
       }
     } catch {
       form.setFieldError("password", "Invalid email or password");
     }
   };
 
-  const handleOrgSelect = async (selectedOrgId: string) => {
+  const handleOrgSelect = (selectedOrgId: string) => {
     // TODO: Set orgId claim in session via server function
     redirectAfterLogin(selectedOrgId);
   };
 
-  // Show org picker after successful auth if multiple orgs
   if (orgs) {
     return (
       <AuthCard

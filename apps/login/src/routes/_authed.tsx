@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authed")({
     if (!user) {
       throw redirect({
         to: "/login",
-        search: { redirect: location.href },
+        search: { returnUrl: location.href },
       });
     }
 

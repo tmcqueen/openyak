@@ -2,12 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Button, Stack, TextInput, Anchor, Alert } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { createAuthClient } from "better-auth/react";
+import { authClient } from "../lib/auth-client";
 import { AuthCard } from "../components/AuthCard";
-
-const authClient = createAuthClient({
-  baseURL: import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:6060",
-});
 
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,
@@ -26,10 +22,14 @@ function ForgotPasswordPage() {
   });
 
   const handleSubmit = async (values: { email: string }) => {
-    await authClient.forgetPassword({
-      email: values.email,
-      redirectTo: "/reset-password",
-    });
+    try {
+      await authClient.forgetPassword({
+        email: values.email,
+        redirectTo: "/reset-password",
+      });
+    } catch {
+      // Intentionally swallow error: always show success to prevent email enumeration
+    }
     setSent(true);
   };
 
