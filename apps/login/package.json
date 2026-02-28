@@ -48,6 +48,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
+    "dev:worker": "pnpm run build && cd dist/openyak_login && wrangler dev",
     "build": "vite build && tsc --noEmit",
     "preview": "vite preview",
     "deploy": "pnpm run build && wrangler deploy",
