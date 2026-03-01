@@ -1,35 +1,23 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "openyak_login",
-	"main": "./src/worker/index.ts",
-	"compatibility_date": "2025-10-08",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
-	"observability": {
-		"enabled": true
-	},
-	"upload_source_maps": true,
-	"assets": {
-		"directory": "./dist/client",
-		"not_found_handling": "single-page-application"
-	},
-	"d1_databases": [
-		{
-			"binding": "authdb",
-			"database_name": "authdb",
-			"database_id": "c3b55e6a-ff0d-4d9e-9802-be84f15fe447",
-			"migrations_dir": "drizzle"
-		},
-		{
-			"binding": "openyak_authdb",
-			"database_name": "openyak_authdb",
-			"database_id": "5c1850f6-1edf-451f-8596-9423af63bd46"
-		},
-		{
-			"binding": "openyak_datadb",
-			"database_name": "openyak_datadb",
-			"database_id": "afdcc015-0753-4b65-ad36-21387039b622"
-		}
-	]
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openyak_login",
+  "compatibility_date": "2025-10-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+  "d1_databases": [
+    {
+      "binding": "openyak_authdb",
+      "database_name": "openyak_authdb",
+      "database_id": "5c1850f6-1edf-451f-8596-9423af63bd46"
+    },
+    {
+      "binding": "openyak_datadb",
+      "database_name": "openyak_datadb",
+      "database_id": "afdcc015-0753-4b65-ad36-21387039b622"
+    }
+  ]
 }
